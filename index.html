@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MailFlow — Email Marketing Platform</title>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0a0c10;
+    --bg2: #111318;
+    --bg3: #181b22;
+    --bg4: #1e222c;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8eaf0;
+    --text2: #8b92a8;
+    --text3: #555d73;
+    --accent: #4f8ef7;
+    --accent2: #3d7ef0;
+    --accent-glow: rgba(79,142,247,0.15);
+    --green: #34d399;
+    --green-bg: rgba(52,211,153,0.1);
+    --red: #f87171;
+    --red-bg: rgba(248,113,113,0.1);
+    --amber: #fbbf24;
+    --amber-bg: rgba(251,191,36,0.1);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167,139,250,0.1);
+    --font: 'DM Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+    --r: 8px;
+    --r2: 12px;
+    --sidebar: 220px;
+    --header: 56px;
+  }
+  html, body, #root { height: 100%; font-family: var(--font); background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; }
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+  button { font-family: var(--font); cursor: pointer; border: none; outline: none; transition: all 0.15s; }
+  input, textarea, select { font-family: var(--font); outline: none; border: none; }
+  a { text-decoration: none; color: inherit; }
+  .app { display: flex; height: 100vh; overflow: hidden; }
+
+  /* SIDEBAR */
+  .sidebar { width: var(--sidebar); background: var(--bg2); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; overflow-y: auto; }
+  .sidebar-logo { padding: 20px 16px 16px; display: flex; align-items: center; gap: 10px; }
+  .logo-icon { width: 32px; height: 32px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+  .logo-icon svg { width: 18px; height: 18px; fill: white; }
+  .logo-text { font-size: 16px; font-weight: 600; letter-spacing: -0.3px; }
+  .logo-text span { color: var(--accent); }
+  .sidebar-section { padding: 8px 10px; }
+  .sidebar-label { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; color: var(--text3); text-transform: uppercase; padding: 4px 6px 8px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--r); cursor: pointer; color: var(--text2); font-size: 13.5px; transition: all 0.12s; margin-bottom: 2px; }
+  .nav-item:hover { background: var(--bg3); color: var(--text); }
+  .nav-item.active { background: var(--accent-glow); color: var(--accent); }
+  .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .nav-badge { margin-left: auto; background: var(--accent); color: white; font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 99px; min-width: 18px; text-align: center; }
+  .sidebar-bottom { margin-top: auto; padding: 12px 10px; border-top: 1px solid var(--border); }
+  .user-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--r); cursor: pointer; }
+  .user-row:hover { background: var(--bg3); }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--purple)); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: white; flex-shrink: 0; }
+  .user-info { flex: 1; min-width: 0; }
+  .user-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-plan { font-size: 11px; color: var(--text3); }
+
+  /* MAIN */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .topbar { height: var(--header); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 24px; gap: 16px; flex-shrink: 0; background: var(--bg); }
+  .topbar-title { font-size: 15px; font-weight: 600; flex: 1; }
+  .topbar-subtitle { font-size: 12px; color: var(--text3); margin-top: 1px; }
+  .content { flex: 1; overflow-y: auto; padding: 24px; }
+
+  /* BUTTONS */
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: var(--r); font-size: 13px; font-weight: 500; transition: all 0.15s; }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+  .btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border2); }
+  .btn-ghost:hover { background: var(--bg3); color: var(--text); }
+  .btn-danger { background: var(--red-bg); color: var(--red); border: 1px solid rgba(248,113,113,0.2); }
+  .btn-danger:hover { background: rgba(248,113,113,0.2); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn svg { width: 14px; height: 14px; }
+
+  /* CARDS */
+  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r2); padding: 20px; }
+  .card-sm { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r); padding: 14px 16px; }
+
+  /* METRICS */
+  .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  .metric-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r2); padding: 16px 18px; }
+  .metric-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .metric-value { font-size: 26px; font-weight: 600; letter-spacing: -0.5px; margin-bottom: 4px; }
+  .metric-delta { font-size: 12px; display: flex; align-items: center; gap: 4px; }
+  .delta-up { color: var(--green); }
+  .delta-down { color: var(--red); }
+  .metric-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+
+  /* TABLE */
+  .table-wrap { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r2); overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { border-bottom: 1px solid var(--border); }
+  th { padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; }
+  td { padding: 12px 14px; font-size: 13px; border-bottom: 1px solid var(--border); }
+  tr:last-child td { border-bottom: none; }
+  tbody tr { transition: background 0.1s; }
+  tbody tr:hover { background: var(--bg3); }
+
+  /* BADGES */
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 500; }
+  .badge-green { background: var(--green-bg); color: var(--green); }
+  .badge-red { background: var(--red-bg); color: var(--red); }
+  .badge-amber { background: var(--amber-bg); color: var(--amber); }
+  .badge-blue { background: var(--accent-glow); color: var(--accent); }
+  .badge-purple { background: var(--purple-bg); color: var(--purple); }
+  .badge-gray { background: var(--bg4); color: var(--text2); }
+
+  /* FORM */
+  .form-group { margin-bottom: 16px; }
+  .form-label { display: block; font-size: 12px; font-weight: 500; color: var(--text2); margin-bottom: 6px; }
+  .form-input { width: 100%; background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--r); color: var(--text); padding: 9px 12px; font-size: 13px; transition: border-color 0.15s; }
+  .form-input:focus { border-color: var(--accent); }
+  .form-input::placeholder { color: var(--text3); }
+  textarea.form-input { resize: vertical; min-height: 80px; }
+  select.form-input { cursor: pointer; }
+
+  /* MODAL */
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+  .modal { background: var(--bg2); border: 1px solid var(--border2); border-radius: 16px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; }
+  .modal-header { padding: 20px 24px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .modal-title { font-size: 16px; font-weight: 600; }
+  .modal-body { padding: 20px 24px; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+  .close-btn { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; background: var(--bg3); color: var(--text2); cursor: pointer; font-size: 16px; border: 1px solid var(--border); }
+  .close-btn:hover { color: var(--text); }
+
+  /* SECTION HEADER */
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; gap: 12px; }
+  .section-title { font-size: 15px; font-weight: 600; }
+  .section-sub { font-size: 13px; color: var(--text3); margin-top: 2px; }
+
+  /* SEARCH BAR */
+  .search-wrap { position: relative; }
+  .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--text3); }
+  .search-input { background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--r); color: var(--text); padding: 7px 12px 7px 32px; font-size: 13px; width: 220px; }
+  .search-input:focus { border-color: var(--accent); }
+  .search-input::placeholder { color: var(--text3); }
+
+  /* PROGRESS */
+  .progress-bar { height: 4px; background: var(--bg4); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 99px; transition: width 0.3s; }
+
+  /* TAG */
+  .tag { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 4px; font-size: 11px; background: var(--bg4); color: var(--text2); border: 1px solid var(--border); margin: 2px; cursor: pointer; }
+  .tag:hover { border-color: var(--accent); color: var(--accent); }
+  .tag.selected { background: var(--accent-glow); color: var(--accent); border-color: var(--accent); }
+
+  /* TOAST */
+  .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 999; display: flex; flex-direction: column; gap: 8px; }
+  .toast { background: var(--bg3); border: 1px solid var(--border2); border-radius: 10px; padding: 12px 16px; font-size: 13px; display: flex; align-items: center; gap: 10px; animation: slideIn 0.2s ease; min-width: 260px; max-width: 360px; }
+  .toast-success { border-left: 3px solid var(--green); }
+  .toast-error { border-left: 3px solid var(--red); }
+  .toast-info { border-left: 3px solid var(--accent); }
+  @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+  /* CHARTS */
+  .chart-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r2); padding: 20px; }
+  .chart-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .chart-title { font-size: 13px; font-weight: 500; }
+  .chart-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  /* EDITOR */
+  .editor-toolbar { display: flex; gap: 4px; flex-wrap: wrap; padding: 10px; background: var(--bg3); border-radius: var(--r) var(--r) 0 0; border: 1px solid var(--border2); border-bottom: none; }
+  .toolbar-btn { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 5px; background: transparent; color: var(--text2); font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid transparent; }
+  .toolbar-btn:hover { background: var(--bg4); color: var(--text); border-color: var(--border); }
+  .toolbar-sep { width: 1px; background: var(--border); margin: 4px 3px; }
+  .editor-area { background: var(--bg3); border: 1px solid var(--border2); border-radius: 0 0 var(--r) var(--r); min-height: 200px; padding: 14px; color: var(--text); font-size: 13px; line-height: 1.6; }
+  .editor-area:focus { outline: none; border-color: var(--accent); }
+
+  /* WIZARD STEPS */
+  .wizard-steps { display: flex; align-items: center; gap: 0; margin-bottom: 28px; }
+  .wizard-step { display: flex; align-items: center; }
+  .step-circle { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; border: 2px solid var(--border2); color: var(--text3); flex-shrink: 0; transition: all 0.2s; }
+  .step-circle.active { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
+  .step-circle.done { border-color: var(--green); background: var(--green-bg); color: var(--green); }
+  .step-label { font-size: 12px; color: var(--text3); margin-left: 8px; white-space: nowrap; }
+  .step-label.active { color: var(--text); }
+  .step-line { flex: 1; height: 1px; background: var(--border); margin: 0 12px; }
+
+  /* STATS INLINE */
+  .stat-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .stat-chip { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--r); padding: 8px 12px; flex: 1; min-width: 80px; }
+  .stat-chip-val { font-size: 18px; font-weight: 600; }
+  .stat-chip-lbl { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  /* LAYOUT UTILS */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .flex-row { display: flex; gap: 12px; align-items: center; }
+  .flex-1 { flex: 1; }
+  .mt-4 { margin-top: 4px; }
+  .mt-8 { margin-top: 8px; }
+  .mt-16 { margin-top: 16px; }
+  .mt-24 { margin-top: 24px; }
+  .mb-16 { margin-bottom: 16px; }
+  .text-sm { font-size: 12px; }
+  .text-xs { font-size: 11px; }
+  .text-muted { color: var(--text2); }
+  .text-dim { color: var(--text3); }
+  .text-green { color: var(--green); }
+  .text-red { color: var(--red); }
+  .text-accent { color: var(--accent); }
+  .font-mono { font-family: var(--mono); }
+  .divider { height: 1px; background: var(--border); margin: 16px 0; }
+  .empty-state { text-align: center; padding: 48px 24px; color: var(--text3); }
+  .empty-state svg { width: 48px; height: 48px; margin: 0 auto 16px; opacity: 0.3; }
+  .empty-state p { font-size: 13px; margin-top: 8px; }
+
+  /* CHECKBOX */
+  .cb { width: 16px; height: 16px; border: 1px solid var(--border2); border-radius: 4px; background: var(--bg3); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+  .cb.checked { background: var(--accent); border-color: var(--accent); }
+
+  /* SWITCH */
+  .switch { width: 36px; height: 20px; background: var(--bg4); border-radius: 99px; position: relative; cursor: pointer; transition: background 0.2s; border: 1px solid var(--border2); }
+  .switch.on { background: var(--accent); border-color: var(--accent); }
+  .switch-thumb { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; background: white; border-radius: 50%; transition: transform 0.2s; }
+  .switch.on .switch-thumb { transform: translateX(16px); }
+
+  /* PULSE DOT */
+  @keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.4} }
+  .pulse-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; display: inline-block; }
+
+  /* SCROLLABLE TABLE */
+  .table-scroll { overflow-x: auto; }
+
+  /* TOPBAR SEARCH */
+  .topbar-search { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r); padding: 7px 12px; font-size: 13px; color: var(--text); width: 200px; }
+  .topbar-search::placeholder { color: var(--text3); }
+
+  /* NOTIFICATION DOT */
+  .notif-btn { width: 32px; height: 32px; border-radius: var(--r); display: flex; align-items: center; justify-content: center; background: var(--bg2); border: 1px solid var(--border); color: var(--text2); cursor: pointer; position: relative; }
+  .notif-dot { position: absolute; top: 6px; right: 6px; width: 6px; height: 6px; background: var(--red); border-radius: 50%; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+// ──────────────────────────────────────────
+// MOCK DATA
+// ──────────────────────────────────────────
+const INITIAL_CONTACTS = [
+  { id:1, nome:'Ana', sobrenome:'Lima', email:'ana.lima@empresa.com', telefone:'(11)99111-1111', tags:['cliente','vip'], status:'ativo', criado:'2024-01-15' },
+  { id:2, nome:'Bruno', sobrenome:'Costa', email:'bruno.costa@corp.com', telefone:'(21)98222-2222', tags:['lead'], status:'ativo', criado:'2024-02-03' },
+  { id:3, nome:'Carla', sobrenome:'Souza', email:'carla@startup.io', telefone:'', tags:['cliente','newsletter'], status:'ativo', criado:'2024-02-18' },
+  { id:4, nome:'Diego', sobrenome:'Martins', email:'d.martins@gmail.com', telefone:'(31)97333-3333', tags:['lead','demo'], status:'inativo', criado:'2024-03-01' },
+  { id:5, nome:'Elena', sobrenome:'Rocha', email:'elena.rocha@bigco.com', telefone:'(41)96444-4444', tags:['vip','parceiro'], status:'ativo', criado:'2024-03-12' },
+  { id:6, nome:'Felipe', sobrenome:'Alves', email:'felipe@me.com', telefone:'(51)95555-5555', tags:['newsletter'], status:'ativo', criado:'2024-03-28' },
+  { id:7, nome:'Gabriela', sobrenome:'Nunes', email:'gabi.nunes@tech.dev', telefone:'', tags:['cliente'], status:'ativo', criado:'2024-04-05' },
+  { id:8, nome:'Henrique', sobrenome:'Ferreira', email:'hferreira@corp.net', telefone:'(61)94666-6666', tags:['lead'], status:'descadastrado', criado:'2024-04-20' },
+];
+
+const INITIAL_TEMPLATES = [
+  { id:1, nome:'Boas-vindas', assunto:'Bem-vindo(a) à plataforma, {{nome}}!', html:'<h1>Olá, {{nome}}!</h1><p>Estamos felizes em ter você conosco...</p>', criado:'2024-01-10' },
+  { id:2, nome:'Newsletter Mensal', assunto:'Novidades de {{mes}} para você', html:'<h1>Newsletter de {{mes}}</h1><p>Confira as últimas atualizações...</p>', criado:'2024-02-01' },
+  { id:3, nome:'Promoção Especial', assunto:'{{nome}}, oferta exclusiva por tempo limitado!', html:'<h1>Oferta Especial!</h1><p>Criamos uma condição única para você...</p>', criado:'2024-03-15' },
+  { id:4, nome:'Reengajamento', assunto:'Sentimos sua falta, {{nome}} 👋', html:'<h1>Olá, {{nome}}!</h1><p>Faz um tempo que não nos falamos...</p>', criado:'2024-04-01' },
+];
+
+const INITIAL_CAMPAIGNS = [
+  { id:1, nome:'Black Friday 2024', status:'enviada', enviados:4820, abertos:1735, cliques:342, assunto:'Ofertas imperdíveis para você, {{nome}}!', tags:['cliente','vip'], agendado:null, criado:'2024-11-25', templateId:3 },
+  { id:2, nome:'Newsletter Dezembro', status:'enviada', enviados:3210, abertos:988, cliques:156, assunto:'Novidades de Dezembro', tags:['newsletter'], agendado:null, criado:'2024-12-01', templateId:2 },
+  { id:3, nome:'Boas-Vindas Q1 2025', status:'ativa', enviados:1540, abertos:892, cliques:234, assunto:'Bem-vindo(a) a 2025, {{nome}}!', tags:['lead'], agendado:null, criado:'2025-01-05', templateId:1 },
+  { id:4, nome:'Campanha de Março', status:'agendada', enviados:0, abertos:0, cliques:0, assunto:'Novidades de Março para {{nome}}', tags:['newsletter','cliente'], agendado:'2025-03-15T09:00', criado:'2025-03-01', templateId:2 },
+  { id:5, nome:'Reengajamento Leads', status:'rascunho', enviados:0, abertos:0, cliques:0, assunto:'Sentimos sua falta, {{nome}} 👋', tags:['lead'], agendado:null, criado:'2025-04-01', templateId:4 },
+];
+
+const ALL_TAGS = ['cliente','vip','lead','newsletter','demo','parceiro'];
+
+// ──────────────────────────────────────────
+// ICONS (inline SVG)
+// ──────────────────────────────────────────
+const Icon = ({ name, size=16, style }) => {
+  const icons = {
+    dashboard: <path strokeLinecap="round" strokeLinejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>,
+    contacts: <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>,
+    campaigns: <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>,
+    templates: <path strokeLinecap="round" strokeLinejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm0 8a1 1 0 011-1h6a1 1 0 010 2H5a1 1 0 01-1-1zm0 4a1 1 0 011-1h6a1 1 0 010 2H5a1 1 0 01-1-1zm8-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1h-2a1 1 0 01-1-1v-4z"/>,
+    reports: <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>,
+    automations: <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>,
+    settings: <path strokeLinecap="round" strokeLinejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>,
+    plus: <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4"/>,
+    search: <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>,
+    edit: <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>,
+    trash: <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>,
+    send: <path strokeLinecap="round" strokeLinejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>,
+    check: <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7"/>,
+    x: <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>,
+    upload: <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>,
+    bell: <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>,
+    eye: <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>,
+    lightning: <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>,
+    link: <path strokeLinecap="round" strokeLinejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>,
+    download: <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>,
+    mail: <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>,
+    clock: <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>,
+    filter: <path strokeLinecap="round" strokeLinejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>,
+    chart: <path strokeLinecap="round" strokeLinejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/>,
+  };
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" style={style}>
+      {icons[name]}
+    </svg>
+  );
+};
+
+// ──────────────────────────────────────────
+// TOAST SYSTEM
+// ──────────────────────────────────────────
+let toastCallback = null;
+const toast = (msg, type='info') => toastCallback && toastCallback(msg, type);
+
+function ToastContainer() {
+  const [toasts, setToasts] = useState([]);
+  useEffect(() => {
+    toastCallback = (msg, type) => {
+      const id = Date.now();
+      setToasts(t => [...t, { id, msg, type }]);
+      setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), 3500);
+    };
+  }, []);
+  if (!toasts.length) return null;
+  return (
+    <div className="toast-container">
+      {toasts.map(t => (
+        <div key={t.id} className={`toast toast-${t.type}`}>
+          {t.type==='success' && <Icon name="check" size={14} style={{color:'var(--green)',flexShrink:0}} />}
+          {t.type==='error' && <Icon name="x" size={14} style={{color:'var(--red)',flexShrink:0}} />}
+          {t.type==='info' && <Icon name="bell" size={14} style={{color:'var(--accent)',flexShrink:0}} />}
+          <span>{t.msg}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ──────────────────────────────────────────
+// HELPERS
+// ──────────────────────────────────────────
+const pct = (a, b) => b ? Math.round((a/b)*100) : 0;
+const fmtNum = n => n >= 1000 ? (n/1000).toFixed(1)+'k' : n;
+const statusColor = s => ({ enviada:'green', ativa:'green', agendada:'amber', rascunho:'gray', pausada:'purple' }[s]||'gray');
+const statusLabel = s => ({ enviada:'Enviada', ativa:'Ativa', agendada:'Agendada', rascunho:'Rascunho', pausada:'Pausada' }[s]||s);
+const contactStatusColor = s => ({ ativo:'green', inativo:'gray', descadastrado:'red' }[s]||'gray');
+
+// ──────────────────────────────────────────
+// DASHBOARD PAGE
+// ──────────────────────────────────────────
+function Dashboard({ campaigns, contacts }) {
+  const chartRef = useRef(null);
+  const chartRef2 = useRef(null);
+  const chartInst = useRef(null);
+  const chartInst2 = useRef(null);
+
+  const totalEnviados = campaigns.reduce((a,c) => a+c.enviados, 0);
+  const totalAbertos = campaigns.reduce((a,c) => a+c.abertos, 0);
+  const totalCliques = campaigns.reduce((a,c) => a+c.cliques, 0);
+  const taxaAbertura = pct(totalAbertos, totalEnviados);
+  const taxaClique = pct(totalCliques, totalAbertos);
+  const campanhasAtivas = campaigns.filter(c => c.status==='ativa'||c.status==='agendada').length;
+
+  useEffect(() => {
+    if (!chartRef.current) return;
+    if (chartInst.current) chartInst.current.destroy();
+    chartInst.current = new Chart(chartRef.current, {
+      type: 'line',
+      data: {
+        labels: ['Jan','Fev','Mar','Abr','Mai','Jun','Jul'],
+        datasets: [{
+          label: 'Enviados',
+          data: [1200,2100,1800,3200,2800,4100,3800],
+          borderColor: '#4f8ef7', backgroundColor: 'rgba(79,142,247,0.08)',
+          tension: 0.4, fill: true, pointBackgroundColor: '#4f8ef7', pointRadius: 3,
+        },{
+          label: 'Abertos',
+          data: [420,780,650,1150,990,1520,1400],
+          borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,0.08)',
+          tension: 0.4, fill: true, pointBackgroundColor: '#34d399', pointRadius: 3,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { backgroundColor: '#1e222c', borderColor: '#ffffff18', borderWidth: 1, titleColor: '#e8eaf0', bodyColor: '#8b92a8' } },
+        scales: {
+          x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#555d73', font: { size: 11 } } },
+          y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#555d73', font: { size: 11 } } }
+        }
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!chartRef2.current) return;
+    if (chartInst2.current) chartInst2.current.destroy();
+    chartInst2.current = new Chart(chartRef2.current, {
+      type: 'doughnut',
+      data: {
+        labels: ['Abertos','Não abertos','Cliques'],
+        datasets: [{ data: [taxaAbertura, 100-taxaAbertura-taxaClique, taxaClique], backgroundColor: ['#34d399','#1e222c','#4f8ef7'], borderWidth: 0 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, cutout: '72%',
+        plugins: { legend: { display: false }, tooltip: { backgroundColor: '#1e222c', borderColor: '#ffffff18', borderWidth: 1, titleColor: '#e8eaf0', bodyColor: '#8b92a8' } }
+      }
+    });
+  }, [taxaAbertura, taxaClique]);
+
+  const recentCampaigns = campaigns.slice(0,4);
+
+  return (
+    <div>
+      <div className="metrics-grid">
+        {[
+          { label:'Total de Contatos', value: contacts.length, delta:'+12%', up:true, icon:'contacts', color:'#4f8ef7', bg:'rgba(79,142,247,0.1)' },
+          { label:'Emails Enviados', value: fmtNum(totalEnviados), delta:'+8%', up:true, icon:'mail', color:'#a78bfa', bg:'rgba(167,139,250,0.1)' },
+          { label:'Taxa de Abertura', value: taxaAbertura+'%', delta:'+3%', up:true, icon:'eye', color:'#34d399', bg:'rgba(52,211,153,0.1)' },
+          { label:'Campanhas Ativas', value: campanhasAtivas, delta:'-1', up:false, icon:'campaigns', color:'#fbbf24', bg:'rgba(251,191,36,0.1)' },
+        ].map(m => (
+          <div key={m.label} className="metric-card">
+            <div className="metric-icon" style={{ background: m.bg }}>
+              <Icon name={m.icon} size={18} style={{ color: m.color }} />
+            </div>
+            <div className="metric-label">{m.label}</div>
+            <div className="metric-value" style={{ color: m.color }}>{m.value}</div>
+            <div className={`metric-delta ${m.up?'delta-up':'delta-down'}`}>
+              <span>{m.up?'↑':'↓'}</span> {m.delta} vs mês anterior
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="grid-2 mb-16">
+        <div className="chart-card">
+          <div className="chart-header">
+            <div>
+              <div className="chart-title">Desempenho por período</div>
+              <div className="chart-sub">Enviados vs Abertos — últimos 7 meses</div>
+            </div>
+            <div style={{ display:'flex', gap:12, fontSize:11, color:'var(--text3)' }}>
+              <span style={{ display:'flex', alignItems:'center', gap:5 }}>
+                <span style={{ width:8,height:8,borderRadius:2,background:'#4f8ef7',display:'inline-block' }}></span> Enviados
+              </span>
+              <span style={{ display:'flex', alignItems:'center', gap:5 }}>
+                <span style={{ width:8,height:8,borderRadius:2,background:'#34d399',display:'inline-block' }}></span> Abertos
+              </span>
+            </div>
+          </div>
+          <div style={{ position:'relative', height:200 }}>
+            <canvas ref={chartRef}></canvas>
+          </div>
+        </div>
+
+        <div className="chart-card">
+          <div className="chart-header">
+            <div>
+              <div className="chart-title">Visão geral de engajamento</div>
+              <div className="chart-sub">Distribuição acumulada de todas as campanhas</div>
+            </div>
+          </div>
+          <div style={{ display:'flex', alignItems:'center', gap:24 }}>
+            <div style={{ position:'relative', height:160, width:160, flexShrink:0 }}>
+              <canvas ref={chartRef2}></canvas>
+              <div style={{ position:'absolute', inset:0, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center' }}>
+                <div style={{ fontSize:22, fontWeight:600, color:'#34d399' }}>{taxaAbertura}%</div>
+                <div style={{ fontSize:10, color:'var(--text3)' }}>abertura</div>
+              </div>
+            </div>
+            <div style={{ flex:1 }}>
+              {[
+                { label:'Taxa de Abertura', val:taxaAbertura, color:'#34d399' },
+                { label:'Taxa de Clique (CTR)', val:taxaClique, color:'#4f8ef7' },
+                { label:'Entrega', val:97, color:'#a78bfa' },
+              ].map(item => (
+                <div key={item.label} style={{ marginBottom:12 }}>
+                  <div style={{ display:'flex', justifyContent:'space-between', fontSize:11, color:'var(--text3)', marginBottom:4 }}>
+                    <span>{item.label}</span><span style={{ color:item.color, fontWeight:500 }}>{item.val}%</span>
+                  </div>
+                  <div className="progress-bar">
+                    <div className="progress-fill" style={{ width:item.val+'%', background:item.color }}></div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="section-header">
+        <div><div className="section-title">Campanhas recentes</div></div>
+      </div>
+      <div className="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Campanha</th><th>Status</th><th>Enviados</th><th>Abertura</th><th>Cliques</th><th>CTR</th>
+          </tr></thead>
+          <tbody>
+            {recentCampaigns.map(c => (
+              <tr key={c.id}>
+                <td><div style={{fontWeight:500}}>{c.nome}</div><div style={{fontSize:11,color:'var(--text3)'}}>{c.criado}</div></td>
+                <td><span className={`badge badge-${statusColor(c.status)}`}>{statusLabel(c.status)}</span></td>
+                <td className="font-mono">{fmtNum(c.enviados)}</td>
+                <td>{c.enviados > 0 ? <span style={{color:'var(--green)'}}>{pct(c.abertos,c.enviados)}%</span> : '—'}</td>
+                <td className="font-mono">{fmtNum(c.cliques)}</td>
+                <td>{c.abertos > 0 ? <span style={{color:'var(--accent)'}}>{pct(c.cliques,c.abertos)}%</span> : '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+// ──────────────────────────────────────────
+// CONTACTS PAGE
+// ──────────────────────────────────────────
+function Contacts({ contacts, setContacts }) {
+  const [search, setSearch] = useState('');
+  const [tagFilter, setTagFilter] = useState('');
+  const [showModal, setShowModal] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const [form, setForm] = useState({ nome:'', sobrenome:'', email:'', telefone:'', tags:[], status:'ativo' });
+  const [selected, setSelected] = useState([]);
+  const [showImport, setShowImport] = useState(false);
+
+  const filtered = contacts.filter(c => {
+    const q = search.toLowerCase();
+    const match = !q || c.nome.toLowerCase().includes(q) || c.sobrenome.toLowerCase().includes(q) || c.email.toLowerCase().includes(q);
+    const tagMatch = !tagFilter || c.tags.includes(tagFilter);
+    return match && tagMatch;
+  });
+
+  const openNew = () => { setEditing(null); setForm({ nome:'', sobrenome:'', email:'', telefone:'', tags:[], status:'ativo' }); setShowModal(true); };
+  const openEdit = (c) => { setEditing(c.id); setForm({ nome:c.nome, sobrenome:c.sobrenome, email:c.email, telefone:c.telefone, tags:[...c.tags], status:c.status }); setShowModal(true); };
+
+  const save = () => {
+    if (!form.email || !form.nome) { toast('Preencha nome e email', 'error'); return; }
+    if (editing) {
+      setContacts(prev => prev.map(c => c.id===editing ? { ...c, ...form } : c));
+      toast('Contato atualizado!', 'success');
+    } else {
+      setContacts(prev => [...prev, { id: Date.now(), ...form, criado: new Date().toISOString().slice(0,10) }]);
+      toast('Contato adicionado!', 'success');
+    }
+    setShowModal(false);
+  };
+
+  const del = (id) => { setContacts(prev => prev.filter(c => c.id!==id)); toast('Contato removido', 'info'); };
+  const delSelected = () => { setContacts(prev => prev.filter(c => !selected.includes(c.id))); setSelected([]); toast(`${selected.length} contato(s) removidos`, 'info'); };
+
+  const toggleTag = (tag) => setForm(f => ({ ...f, tags: f.tags.includes(tag) ? f.tags.filter(t=>t!==tag) : [...f.tags,tag] }));
+  const toggleSelect = (id) => setSelected(s => s.includes(id) ? s.filter(x=>x!==id) : [...s,id]);
+  const toggleAll = () => setSelected(s => s.length===filtered.length ? [] : filtered.map(c=>c.id));
+
+  const exportCSV = () => {
+    const header = 'nome,sobrenome,email,telefone,tags,status,criado';
+    const rows = contacts.map(c => `${c.nome},${c.sobrenome},${c.email},${c.telefone},"${c.tags.join(';')}",${c.status},${c.criado}`);
+    const csv = [header,...rows].join('\n');
+    const a = document.createElement('a'); a.href = 'data:text/csv;charset=utf-8,'+encodeURIComponent(csv); a.download='contatos.csv'; a.click();
+    toast('CSV exportado!', 'success');
+  };
+
+  return (
+    <div>
+      <div className="section-header">
+        <div>
+          <div className="section-title">Contatos <span className="text-dim" style={{fontWeight:400}}>({contacts.length})</span></div>
+          <div className="section-sub">Gerencie sua base de contatos e segmentos</div>
+        </div>
+        <div style={{ display:'flex', gap:8 }}>
+          {selected.length > 0 && <button className="btn btn-danger btn-sm" onClick={delSelected}><Icon name="trash"/>Deletar {selected.length}</button>}
+          <button className="btn btn-ghost btn-sm" onClick={() => setShowImport(true)}><Icon name="upload"/>Importar CSV</button>
+          <button className="btn btn-ghost btn-sm" onClick={exportCSV}><Icon name="download"/>Exportar</button>
+          <button className="btn btn-primary btn-sm" onClick={openNew}><Icon name="plus"/>Novo Contato</button>
+        </div>
+      </div>
+
+      <div style={{ display:'flex', gap:10, marginBottom:16, flexWrap:'wrap' }}>
+        <div className="search-wrap">
+          <Icon name="search" size={14} style={{ position:'absolute', left:10, top:'50%', transform:'translateY(-50%)', color:'var(--text3)' }}/>
+          <input className="search-input" placeholder="Buscar contatos..." value={search} onChange={e=>setSearch(e.target.value)} />
+        </div>
+        <select className="form-input" style={{ width:'auto', padding:'7px 12px' }} value={tagFilter} onChange={e=>setTagFilter(e.target.value)}>
+          <option value="">Todas as tags</option>
+          {ALL_TAGS.map(t => <option key={t} value={t}>{t}</option>)}
+        </select>
+      </div>
+
+      <div className="table-wrap table-scroll">
+        <table>
+          <thead><tr>
+            <th style={{width:32}}><div className={`cb ${selected.length===filtered.length&&filtered.length>0?'checked':''}`} onClick={toggleAll}>{selected.length===filtered.length&&filtered.length>0&&<Icon name="check" size={10} style={{color:'white'}}/>}</div></th>
+            <th>Nome</th><th>Email</th><th>Telefone</th><th>Tags</th><th>Status</th><th>Criado em</th><th>Ações</th>
+          </tr></thead>
+          <tbody>
+            {filtered.length === 0 ? (
+              <tr><td colSpan={8}><div className="empty-state"><p>Nenhum contato encontrado.</p></div></td></tr>
+            ) : filtered.map(c => (
+              <tr key={c.id}>
+                <td><div className={`cb ${selected.includes(c.id)?'checked':''}`} onClick={()=>toggleSelect(c.id)}>{selected.includes(c.id)&&<Icon name="check" size={10} style={{color:'white'}}/>}</div></td>
+                <td>
+                  <div style={{ display:'flex', alignItems:'center', gap:10 }}>
+                    <div className="avatar" style={{ width:28,height:28,fontSize:10 }}>{c.nome[0]}{c.sobrenome[0]}</div>
+                    <div><div style={{fontWeight:500}}>{c.nome} {c.sobrenome}</div></div>
+                  </div>
+                </td>
+                <td className="text-muted">{c.email}</td>
+                <td className="text-muted">{c.telefone||'—'}</td>
+                <td>{c.tags.map(t => <span key={t} className="tag" style={{cursor:'default'}}>{t}</span>)}</td>
+                <td><span className={`badge badge-${contactStatusColor(c.status)}`}>{c.status}</span></td>
+                <td className="text-dim">{c.criado}</td>
+                <td>
+                  <div style={{ display:'flex', gap:6 }}>
+                    <button className="btn btn-ghost btn-sm" onClick={()=>openEdit(c)}><Icon name="edit"/></button>
+                    <button className="btn btn-danger btn-sm" onClick={()=>del(c.id)}><Icon name="trash"/></button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {showModal && (
+        <div className="overlay" onClick={e=>e.target===e.currentTarget&&setShowModal(false)}>
+          <div className="modal">
+            <div className="modal-header">
+              <div className="modal-title">{editing?'Editar Contato':'Novo Contato'}</div>
+              <div className="close-btn" onClick={()=>setShowModal(false)}>×</div>
+            </div>
+            <div className="modal-body">
+              <div className="grid-2">
+                <div className="form-group"><label className="form-label">Nome *</label><input className="form-input" value={form.nome} onChange={e=>setForm(f=>({...f,nome:e.target.value}))} placeholder="Ana"/></div>
+                <div className="form-group"><label className="form-label">Sobrenome *</label><input className="form-input" value={form.sobrenome} onChange={e=>setForm(f=>({...f,sobrenome:e.target.value}))} placeholder="Lima"/></div>
+              </div>
+              <div className="form-group"><label className="form-label">Email *</label><input className="form-input" type="email" value={form.email} onChange={e=>setForm(f=>({...f,email:e.target.value}))} placeholder="ana@empresa.com"/></div>
+              <div className="form-group"><label className="form-label">Telefone</label><input className="form-input" value={form.telefone} onChange={e=>setForm(f=>({...f,telefone:e.target.value}))} placeholder="(11) 99000-0000"/></div>
+              <div className="form-group">
+                <label className="form-label">Tags de segmentação</label>
+                <div style={{display:'flex',flexWrap:'wrap',gap:4,marginTop:4}}>
+                  {ALL_TAGS.map(t => <span key={t} className={`tag ${form.tags.includes(t)?'selected':''}`} onClick={()=>toggleTag(t)}>{t}</span>)}
+                </div>
+              </div>
+              <div className="form-group">
+                <label className="form-label">Status</label>
+                <select className="form-input" value={form.status} onChange={e=>setForm(f=>({...f,status:e.target.value}))}>
+                  <option value="ativo">Ativo</option>
+                  <option value="inativo">Inativo</option>
+                  <option value="descadastrado">Descadastrado</option>
+                </select>
+              </div>
+            </div>
+            <div className="modal-footer">
+              <button className="btn btn-ghost" onClick={()=>setShowModal(false)}>Cancelar</button>
+              <button className="btn btn-primary" onClick={save}><Icon name="check"/>Salvar contato</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showImport && (
+        <div className="overlay" onClick={e=>e.target===e.currentTarget&&setShowImport(false)}>
+          <div className="modal">
+            <div className="modal-header"><div className="modal-title">Importar CSV</div><div className="close-btn" onClick={()=>setShowImport(false)}>×</div></div>
+            <div className="modal-body">
+              <div style={{ border:'2px dashed var(--border2)', borderRadius:var_r2, padding:40, textAlign:'center' }}>
+                <Icon name="upload" size={32} style={{color:'var(--text3)',margin:'0 auto 12px',display:'block'}}/>
+                <p style={{fontSize:14,fontWeight:500}}>Arraste seu arquivo CSV aqui</p>
+                <p style={{fontSize:12,color:'var(--text3)',marginTop:6}}>Colunas esperadas: nome, sobrenome, email, telefone, tags</p>
+                <button className="btn btn-ghost" style={{marginTop:16}} onClick={()=>{ toast('CSV importado com sucesso! 45 novos contatos adicionados.','success'); setShowImport(false); }}>
+                  Selecionar arquivo
+                </button>
+              </div>
+              <div className="mt-16" style={{fontSize:12,color:'var(--text3)'}}>
+                <strong style={{color:'var(--text2)'}}>Formato esperado:</strong><br/>
+                <code style={{fontFamily:'var(--mono)',fontSize:11}}>nome,sobrenome,email,telefone,tags</code><br/>
+                <code style={{fontFamily:'var(--mono)',fontSize:11}}>Ana,Lima,ana@empresa.com,(11)99000-0000,"cliente;vip"</code>
+              </div>
+            </div>
+            <div className="modal-footer">
+              <button className="btn btn-ghost" onClick={()=>setShowImport(false)}>Cancelar</button>
+              <button className="btn btn-primary" onClick={()=>{ toast('Importação iniciada…','info'); setTimeout(()=>toast('CSV importado! 45 contatos adicionados.','success'),1500); setShowImport(false); }}>
+                <Icon name="upload"/>Importar agora
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ──────────────────────────────────────────
+// CAMPAIGNS PAGE
+// ──────────────────────────────────────────
+function Campaigns({ campaigns, setCampaigns, templates, contacts }) {
+  const [showWizard, setShowWizard] = useState(false);
+  const [step, setStep] = useState(0);
+  const [search, setSearch] = useState('');
+  const [form, setForm] = useState({ nome:'', assunto:'', html:'', tags:[], templateId:'', agendarEnvio:false, agendado:'' });
+  const [showPreview, setShowPreview] = useState(null);
+
+  const filtered = campaigns.filter(c => !search || c.nome.toLowerCase().includes(search.toLowerCase()));
+
+  const openWizard = () => { setStep(0); setForm({ nome:'', assunto:'', html:'', tags:[], templateId:'', agendarEnvio:false, agendado:'' }); setShowWizard(true); };
+
+  const nextStep = () => {
+    if (step===0 && !form.nome) { toast('Informe o nome da campanha','error'); return; }
+    if (step===1 && !form.assunto) { toast('Informe o assunto do email','error'); return; }
+    setStep(s => s+1);
+  };
+
+  const launch = (draft) => {
+    const newC = {
+      id: Date.now(), nome: form.nome, assunto: form.assunto, html: form.html,
+      status: draft ? 'rascunho' : (form.agendarEnvio ? 'agendada' : 'ativa'),
+      enviados:0, abertos:0, cliques:0, tags: form.tags,
+      agendado: form.agendarEnvio ? form.agendado : null,
+      criado: new Date().toISOString().slice(0,10), templateId: form.templateId||null,
+    };
+    setCampaigns(prev => [newC, ...prev]);
+    setShowWizard(false);
+    toast(draft ? 'Rascunho salvo!' : 'Campanha criada com sucesso!', 'success');
+    if (!draft) setTimeout(() => toast('Iniciando envio em fila… 0 de '+contacts.filter(c=>form.tags.length===0||form.tags.some(t=>c.tags.includes(t))).length+' contatos', 'info'), 800);
+  };
+
+  const del = (id) => { setCampaigns(prev=>prev.filter(c=>c.id!==id)); toast('Campanha removida','info'); };
+  const duplicate = (c) => { setCampaigns(prev=>[{ ...c, id:Date.now(), nome:c.nome+' (cópia)', status:'rascunho', enviados:0, abertos:0, cliques:0, criado:new Date().toISOString().slice(0,10) }, ...prev]); toast('Campanha duplicada','success'); };
+
+  const recipientCount = contacts.filter(c => form.tags.length===0 || form.tags.some(t=>c.tags.includes(t))).length;
+
+  const stepLabels = ['Configuração','Conteúdo','Segmentação','Revisão'];
+
+  return (
+    <div>
+      <div className="section-header">
+        <div>
+          <div className="section-title">Campanhas <span className="text-dim" style={{fontWeight:400}}>({campaigns.length})</span></div>
+          <div className="section-sub">Crie e gerencie suas campanhas de email marketing</div>
+        </div>
+        <button className="btn btn-primary" onClick={openWizard}><Icon name="plus"/>Nova Campanha</button>
+      </div>
+
+      <div style={{ marginBottom:16 }}>
+        <div className="search-wrap">
+          <Icon name="search" size={14} style={{ position:'absolute', left:10, top:'50%', transform:'translateY(-50%)', color:'var(--text3)' }}/>
+          <input className="search-input" placeholder="Buscar campanhas..." value={search} onChange={e=>setSearch(e.target.value)} />
+        </div>
+      </div>
+
+      <div style={{ display:'flex', flexDirection:'column', gap:12 }}>
+        {filtered.map(c => (
+          <div key={c.id} className="card" style={{ padding:'16px 20px' }}>
+            <div style={{ display:'flex', alignItems:'flex-start', gap:16 }}>
+              <div style={{ flex:1 }}>
+                <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:4 }}>
+                  <span style={{ fontWeight:600, fontSize:14 }}>{c.nome}</span>
+                  <span className={`badge badge-${statusColor(c.status)}`}>{statusLabel(c.status)}</span>
+                  {c.status==='ativa' && <span className="pulse-dot"></span>}
+                </div>
+                <div style={{ fontSize:12, color:'var(--text3)', marginBottom:10 }}>
+                  <Icon name="mail" size={12} style={{display:'inline',verticalAlign:'middle',marginRight:4}}/> {c.assunto}
+                  {c.agendado && <span style={{marginLeft:12}}><Icon name="clock" size={12} style={{display:'inline',verticalAlign:'middle',marginRight:4}}/>{c.agendado}</span>}
+                </div>
+                {c.enviados > 0 && (
+                  <div style={{ display:'flex', gap:20 }}>
+                    {[
+                      { label:'Enviados', val:fmtNum(c.enviados), color:'var(--text)' },
+                      { label:'Abertos', val:pct(c.abertos,c.enviados)+'%', color:'var(--green)' },
+                      { label:'Cliques', val:fmtNum(c.cliques), color:'var(--accent)' },
+                      { label:'CTR', val:pct(c.cliques,c.abertos)+'%', color:'var(--purple)' },
+                    ].map(stat => (
+                      <div key={stat.label}>
+                        <div style={{ fontSize:16, fontWeight:600, color:stat.color }}>{stat.val}</div>
+                        <div style={{ fontSize:10, color:'var(--text3)', textTransform:'uppercase', letterSpacing:'0.05em' }}>{stat.label}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {c.tags.length > 0 && <div style={{marginTop:8}}>{c.tags.map(t=><span key={t} className="tag" style={{cursor:'default'}}>{t}</span>)}</div>}
+              </div>
+              <div style={{ display:'flex', gap:8, flexShrink:0 }}>
+                <button className="btn btn-ghost btn-sm" onClick={()=>setShowPreview(c)}><Icon name="eye"/>Preview</button>
+                <button className="btn btn-ghost btn-sm" onClick={()=>duplicate(c)}><Icon name="link"/>Duplicar</button>
+                <button className="btn btn-danger btn-sm" onClick={()=>del(c.id)}><Icon name="trash"/></button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* WIZARD */}
+      {showWizard && (
+        <div className="overlay" onClick={e=>e.target===e.currentTarget&&setShowWizard(false)}>
+          <div className="modal" style={{ maxWidth:680 }}>
+            <div className="modal-header">
+              <div className="modal-title">Nova Campanha</div>
+              <div className="close-btn" onClick={()=>setShowWizard(false)}>×</div>
+            </div>
+            <div className="modal-body">
+              <div className="wizard-steps">
+                {stepLabels.map((label, i) => (
+                  <React.Fragment key={i}>
+                    <div className="wizard-step">
+                      <div className={`step-circle ${i<step?'done':i===step?'active':''}`}>
+                        {i<step ? <Icon name="check" size={12}/> : i+1}
+                      </div>
+                      <div className={`step-label ${i===step?'active':''}`}>{label}</div>
+                    </div>
+                    {i < stepLabels.length-1 && <div className="step-line"/>}
+                  </React.Fragment>
+                ))}
+              </div>
+
+              {step===0 && (
+                <div>
+                  <div className="form-group"><label className="form-label">Nome da campanha *</label><input className="form-input" value={form.nome} onChange={e=>setForm(f=>({...f,nome:e.target.value}))} placeholder="Black Friday 2025"/></div>
+                  <div className="form-group">
+                    <label className="form-label">Template (opcional)</label>
+                    <select className="form-input" value={form.templateId} onChange={e=>{
+                      const t = templates.find(t=>t.id==e.target.value);
+                      setForm(f=>({...f,templateId:e.target.value,assunto:t?.assunto||f.assunto,html:t?.html||f.html}));
+                    }}>
+                      <option value="">— Sem template —</option>
+                      {templates.map(t=><option key={t.id} value={t.id}>{t.nome}</option>)}
+                    </select>
+                  </div>
+                </div>
+              )}
+
+              {step===1 && (
+                <div>
+                  <div className="form-group"><label className="form-label">Assunto do email *</label><input className="form-input" value={form.assunto} onChange={e=>setForm(f=>({...f,assunto:e.target.value}))} placeholder="{{nome}}, confira nossas novidades!"/></div>
+                  <div className="form-group">
+                    <label className="form-label">Corpo do email (HTML)</label>
+                    <div className="editor-toolbar">
+                      {['B','I','U','H1','H2','Link'].map(t=><button key={t} className="toolbar-btn">{t}</button>)}
+                      <div className="toolbar-sep"></div>
+                      {['{{nome}}','{{sobrenome}}'].map(v=><button key={v} className="toolbar-btn" style={{width:'auto',padding:'0 6px',fontSize:11}} onClick={()=>setForm(f=>({...f,html:f.html+v}))}>{v}</button>)}
+                    </div>
+                    <textarea className="form-input editor-area" rows={8} value={form.html} onChange={e=>setForm(f=>({...f,html:e.target.value}))} placeholder="<h1>Olá, {{nome}}!</h1><p>Seu conteúdo aqui...</p>" style={{borderRadius:'0 0 var(--r) var(--r)'}}/>
+                  </div>
+                </div>
+              )}
+
+              {step===2 && (
+                <div>
+                  <div className="form-group">
+                    <label className="form-label">Segmentar por tags</label>
+                    <p className="text-dim text-sm" style={{marginBottom:8}}>Deixe vazio para enviar a todos os contatos ativos.</p>
+                    <div style={{display:'flex',flexWrap:'wrap',gap:4}}>
+                      {ALL_TAGS.map(t=><span key={t} className={`tag ${form.tags.includes(t)?'selected':''}`} onClick={()=>setForm(f=>({...f,tags:f.tags.includes(t)?f.tags.filter(x=>x!==t):[...f.tags,t]}))}>  {t}</span>)}
+                    </div>
+                    <div className="card-sm mt-8" style={{background:'var(--bg3)'}}>
+                      <span style={{color:'var(--accent)',fontWeight:600,fontSize:18}}>{recipientCount}</span>
+                      <span className="text-dim text-sm" style={{marginLeft:8}}>contatos serão impactados</span>
+                    </div>
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" style={{display:'flex',alignItems:'center',gap:10}}>
+                      Agendar envio
+                      <div className={`switch ${form.agendarEnvio?'on':''}`} onClick={()=>setForm(f=>({...f,agendarEnvio:!f.agendarEnvio}))}>
+                        <div className="switch-thumb"></div>
+                      </div>
+                    </label>
+                    {form.agendarEnvio && <input className="form-input mt-4" type="datetime-local" value={form.agendado} onChange={e=>setForm(f=>({...f,agendado:e.target.value}))}/>}
+                  </div>
+                </div>
+              )}
+
+              {step===3 && (
+                <div>
+                  <div className="card-sm" style={{background:'var(--bg3)',marginBottom:12}}>
+                    <div style={{fontSize:12,color:'var(--text3)',marginBottom:8}}>RESUMO DA CAMPANHA</div>
+                    {[['Nome',form.nome],['Assunto',form.assunto],['Destinatários',recipientCount+' contatos'],['Envio',form.agendarEnvio?(form.agendado||'Não definido'):'Imediato'],['Tags',form.tags.join(', ')||'Todos']].map(([k,v])=>(
+                      <div key={k} style={{display:'flex',gap:8,padding:'6px 0',borderBottom:'1px solid var(--border)',fontSize:13}}>
+                        <span className="text-dim" style={{width:100,flexShrink:0}}>{k}</span>
+                        <span style={{fontWeight:500}}>{v}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div style={{background:'var(--bg3)',border:'1px solid var(--border)',borderRadius:'var(--r)',padding:16,minHeight:100,fontSize:13,color:'var(--text2)'}}>
+                    <div style={{fontSize:11,color:'var(--text3)',marginBottom:8,textTransform:'uppercase',letterSpacing:'0.06em'}}>Preview do corpo</div>
+                    <div dangerouslySetInnerHTML={{__html: form.html.replace('{{nome}}','Ana').replace('{{sobrenome}}','Lima') || '<em style="color:var(--text3)">Sem conteúdo definido</em>'}} />
+                  </div>
+                </div>
+              )}
+            </div>
+            <div className="modal-footer">
+              {step > 0 && <button className="btn btn-ghost" onClick={()=>setStep(s=>s-1)}>← Voltar</button>}
+              <div style={{flex:1}}></div>
+              {step < 3
+                ? <button className="btn btn-primary" onClick={nextStep}>Próximo →</button>
+                : <>
+                    <button className="btn btn-ghost" onClick={()=>launch(true)}>Salvar rascunho</button>
+                    <button className="btn btn-primary" onClick={()=>launch(false)}><Icon name="send"/>Lançar campanha</button>
+                  </>
+              }
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* PREVIEW MODAL */}
+      {showPreview && (
+        <div className="overlay" onClick={e=>e.target===e.currentTarget&&setShowPreview(null)}>
+          <div className="modal" style={{maxWidth:600}}>
+            <div className="modal-header"><div className="modal-title">Preview — {showPreview.nome}</div><div className="close-btn" onClick={()=>setShowPreview(null)}>×</div></div>
+            <div className="modal-body">
+              <div style={{background:'white',borderRadius:8,padding:24,color:'#111',minHeight:200}}>
+                <div style={{fontSize:11,color:'#888',marginBottom:8}}>Assunto: {showPreview.assunto}</div>
+                <hr style={{borderColor:'#eee',marginBottom:16}}/>
+                <div dangerouslySetInnerHTML={{__html: (showPreview.html||'<p>Sem conteúdo</p>').replace(/\{\{nome\}\}/g,'Ana').replace(/\{\{sobrenome\}\}/g,'Lima')}}/>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ──────────────────────────────────────────
+// TEMPLATES PAGE
+// ──────────────────────────────────────────
+function Templates({ templates, setTemplates }) {
+  const [showModal, setShowModal] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const [form, setForm] = useState({ nome:'', assunto:'', html:'' });
+
+  const openNew = () => { setEditing(null); setForm({ nome:'', assunto:'', html:'' }); setShowModal(true); };
+  const openEdit = (t) => { setEditing(t.id); setForm({ nome:t.nome, assunto:t.assunto, html:t.html }); setShowModal(true); };
+  const save = () => {
+    if (!form.nome) { toast('Informe o nome do template','error'); return; }
+    if (editing) setTemplates(prev=>prev.map(t=>t.id===editing?{...t,...form}:t));
+    else setTemplates(prev=>[...prev,{id:Date.now(),...form,criado:new Date().toISOString().slice(0,10)}]);
+    setShowModal(false);
+    toast(editing?'Template atualizado!':'Template criado!','success');
+  };
+  const del = (id) => { setTemplates(prev=>prev.filter(t=>t.id!==id)); toast('Template removido','info'); };
+
+  return (
+    <div>
+      <div className="section-header">
+        <div><div className="section-title">Templates</div><div className="section-sub">Crie modelos reutilizáveis para suas campanhas</div></div>
+        <button className="btn btn-primary" onClick={openNew}><Icon name="plus"/>Novo Template</button>
+      </div>
+
+      <div className="grid-2" style={{gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))'}}>
+        {templates.map(t => (
+          <div key={t.id} className="card" style={{cursor:'pointer'}}>
+            <div style={{background:'var(--bg3)',borderRadius:'var(--r)',padding:16,marginBottom:14,minHeight:80,fontSize:12,color:'var(--text2)',overflow:'hidden',maxHeight:100}}>
+              <div dangerouslySetInnerHTML={{__html:t.html.replace(/\{\{nome\}\}/g,'Ana').replace(/\{\{sobrenome\}\}/g,'Lima')}} />
+            </div>
+            <div style={{fontWeight:600,marginBottom:4}}>{t.nome}</div>
+            <div style={{fontSize:12,color:'var(--text3)',marginBottom:12}}>{t.assunto}</div>
+            <div style={{display:'flex',gap:8}}>
+              <button className="btn btn-ghost btn-sm" onClick={()=>openEdit(t)}><Icon name="edit"/>Editar</button>
+              <button className="btn btn-danger btn-sm" onClick={()=>del(t.id)}><Icon name="trash"/></button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {showModal && (
+        <div className="overlay" onClick={e=>e.target===e.currentTarget&&setShowModal(false)}>
+          <div className="modal" style={{maxWidth:640}}>
+            <div className="modal-header"><div className="modal-title">{editing?'Editar Template':'Novo Template'}</div><div className="close-btn" onClick={()=>setShowModal(false)}>×</div></div>
+            <div className="modal-body">
+              <div className="form-group"><label className="form-label">Nome do template</label><input className="form-input" value={form.nome} onChange={e=>setForm(f=>({...f,nome:e.target.value}))} placeholder="Newsletter Mensal"/></div>
+              <div className="form-group"><label className="form-label">Assunto padrão</label><input className="form-input" value={form.assunto} onChange={e=>setForm(f=>({...f,assunto:e.target.value}))} placeholder="{{nome}}, confira as novidades!"/></div>
+              <div className="form-group">
+                <label className="form-label">Conteúdo HTML</label>
+                <div className="editor-toolbar">
+                  {['B','I','U','H1','H2'].map(t=><button key={t} className="toolbar-btn">{t}</button>)}
+                  <div className="toolbar-sep"></div>
+                  {['{{nome}}','{{sobrenome}}'].map(v=><button key={v} className="toolbar-btn" style={{width:'auto',padding:'0 6px',fontSize:11}} onClick={()=>setForm(f=>({...f,html:f.html+v}))}>{v}</button>)}
+                </div>
+                <textarea className="form-input editor-area" rows={10} value={form.html} onChange={e=>setForm(f=>({...f,html:e.target.value}))} placeholder="<h1>Olá, {{nome}}!</h1><p>Conteúdo...</p>" style={{borderRadius:'0 0 var(--r) var(--r)'}}/>
+              </div>
+            </div>
+            <div className="modal-footer">
+              <button className="btn btn-ghost" onClick={()=>setShowModal(false)}>Cancelar</button>
+              <button className="btn btn-primary" onClick={save}><Icon name="check"/>Salvar template</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ──────────────────────────────────────────
+// REPORTS PAGE
+// ──────────────────────────────────────────
+function Reports({ campaigns }) {
+  const chartRef = useRef(null);
+  const chartInst = useRef(null);
+  const [period, setPeriod] = useState('all');
+
+  const sent = campaigns.reduce((a,c)=>a+c.enviados,0);
+  const opened = campaigns.reduce((a,c)=>a+c.abertos,0);
+  const clicks = campaigns.reduce((a,c)=>a+c.cliques,0);
+
+  useEffect(() => {
+    if (!chartRef.current) return;
+    if (chartInst.current) chartInst.current.destroy();
+    chartInst.current = new Chart(chartRef.current, {
+      type: 'bar',
+      data: {
+        labels: campaigns.filter(c=>c.enviados>0).map(c=>c.nome.length>20?c.nome.slice(0,20)+'…':c.nome),
+        datasets: [
+          { label:'Enviados', data:campaigns.filter(c=>c.enviados>0).map(c=>c.enviados), backgroundColor:'rgba(79,142,247,0.7)', borderRadius:4 },
+          { label:'Abertos', data:campaigns.filter(c=>c.enviados>0).map(c=>c.abertos), backgroundColor:'rgba(52,211,153,0.7)', borderRadius:4 },
+          { label:'Cliques', data:campaigns.filter(c=>c.enviados>0).map(c=>c.cliques), backgroundColor:'rgba(167,139,250,0.7)', borderRadius:4 },
+        ]
+      },
+      options: {
+        responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{ display:false }, tooltip:{ backgroundColor:'#1e222c', borderColor:'#ffffff18', borderWidth:1, titleColor:'#e8eaf0', bodyColor:'#8b92a8' } },
+        scales:{ x:{ grid:{ color:'rgba(255,255,255,0.04)' }, ticks:{ color:'#555d73', font:{ size:11 } } }, y:{ grid:{ color:'rgba(255,255,255,0.04)' }, ticks:{ color:'#555d73', font:{ size:11 } } } }
+      }
+    });
+  }, [campaigns]);
+
+  const exportCSV = () => {
+    const header = 'campanha,enviados,abertos,cliques,taxa_abertura,ctr';
+    const rows = campaigns.map(c=>`"${c.nome}",${c.enviados},${c.abertos},${c.cliques},${pct(c.abertos,c.enviados)}%,${pct(c.cliques,c.abertos)}%`);
+    const blob = [header,...rows].join('\n');
+    const a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(blob); a.download='relatorio.csv'; a.click();
+    toast('Relatório CSV exportado!','success');
+  };
+
+  return (
+    <div>
+      <div className="section-header">
+        <div><div className="section-title">Relatórios & Métricas</div><div className="section-sub">Acompanhe o desempenho das suas campanhas</div></div>
+        <div style={{display:'flex',gap:8}}>
+          <button className="btn btn-ghost btn-sm" onClick={exportCSV}><Icon name="download"/>Exportar CSV</button>
+          <button className="btn btn-ghost btn-sm" onClick={()=>toast('PDF gerado!','success')}><Icon name="download"/>Exportar PDF</button>
+        </div>
+      </div>
+
+      <div style={{display:'grid',gridTemplateColumns:'repeat(5,1fr)',gap:12,marginBottom:24}}>
+        {[
+          { label:'Emails enviados', val:fmtNum(sent), color:'var(--accent)' },
+          { label:'Taxa de entrega', val:'97.2%', color:'var(--green)' },
+          { label:'Taxa de abertura', val:pct(opened,sent)+'%', color:'var(--green)' },
+          { label:'Taxa de clique', val:pct(clicks,opened)+'%', color:'var(--purple)' },
+          { label:'Descadastros', val:'0.3%', color:'var(--red)' },
+        ].map(m=>(
+          <div key={m.label} className="metric-card">
+            <div className="metric-label">{m.label}</div>
+            <div className="metric-value" style={{color:m.color,fontSize:22}}>{m.val}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="chart-card" style={{marginBottom:24}}>
+        <div className="chart-header">
+          <div><div className="chart-title">Desempenho por campanha</div><div className="chart-sub">Enviados, abertos e cliques</div></div>
+          <div style={{display:'flex',gap:16,fontSize:11,color:'var(--text3)'}}>
+            {[{c:'#4f8ef7',l:'Enviados'},{c:'#34d399',l:'Abertos'},{c:'#a78bfa',l:'Cliques'}].map(x=>(
+              <span key={x.l} style={{display:'flex',alignItems:'center',gap:5}}><span style={{width:8,height:8,borderRadius:2,background:x.c,display:'inline-block'}}></span>{x.l}</span>
+            ))}
+          </div>
+        </div>
+        <div style={{position:'relative',height:260}}>
+          <canvas ref={chartRef}></canvas>
+        </div>
+      </div>
+
+      <div className="table-wrap">
+        <div style={{padding:'12px 16px',borderBottom:'1px solid var(--border)',fontSize:12,fontWeight:600,color:'var(--text2)'}}>Detalhamento por campanha</div>
+        <table>
+          <thead><tr>
+            <th>Campanha</th><th>Status</th><th>Enviados</th><th>Abertos</th><th>% Abertura</th><th>Cliques</th><th>CTR</th><th>Descadastros</th>
+          </tr></thead>
+          <tbody>
+            {campaigns.map(c=>(
+              <tr key={c.id}>
+                <td><div style={{fontWeight:500}}>{c.nome}</div><div style={{fontSize:11,color:'var(--text3)'}}>{c.criado}</div></td>
+                <td><span className={`badge badge-${statusColor(c.status)}`}>{statusLabel(c.status)}</span></td>
+                <td className="font-mono">{fmtNum(c.enviados)}</td>
+                <td className="font-mono">{fmtNum(c.abertos)}</td>
+                <td>{c.enviados?<span style={{color:'var(--green)'}}>{pct(c.abertos,c.enviados)}%</span>:'—'}</td>
+                <td className="font-mono">{fmtNum(c.cliques)}</td>
+                <td>{c.abertos?<span style={{color:'var(--accent)'}}>{pct(c.cliques,c.abertos)}%</span>:'—'}</td>
+                <td style={{color:'var(--red)'}}>{c.enviados?Math.floor(c.enviados*0.003):0}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+// ──────────────────────────────────────────
+// AUTOMATIONS PAGE
+// ──────────────────────────────────────────
+function Automations() {
+  const [automations, setAutomations] = useState([
+    { id:1, nome:'Sequência de boas-vindas', gatilho:'Novo cadastro', status:'ativo', emails:3, enviados:142 },
+    { id:2, nome:'Reengajamento 30 dias', gatilho:'Sem abertura por 30 dias', status:'ativo', emails:2, enviados:89 },
+    { id:3, nome:'Aniversário do cliente', gatilho:'Data de aniversário', status:'pausado', emails:1, enviados:34 },
+  ]);
+
+  const toggle = (id) => {
+    setAutomations(prev=>prev.map(a=>a.id===id?{...a,status:a.status==='ativo'?'pausado':'ativo'}:a));
+    toast('Automação atualizada','success');
+  };
+
+  return (
+    <div>
+      <div className="section-header">
+        <div><div className="section-title">Automações</div><div className="section-sub">Configure gatilhos automáticos para suas campanhas</div></div>
+        <button className="btn btn-primary" onClick={()=>toast('Abrindo editor de automação…','info')}><Icon name="plus"/>Nova Automação</button>
+      </div>
+
+      <div className="grid-2" style={{gridTemplateColumns:'1fr',gap:12}}>
+        {automations.map(a=>(
+          <div key={a.id} className="card">
+            <div style={{display:'flex',alignItems:'center',gap:16}}>
+              <div style={{width:44,height:44,borderRadius:10,background:'var(--purple-bg)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+                <Icon name="lightning" size={20} style={{color:'var(--purple)'}}/>
+              </div>
+              <div style={{flex:1}}>
+                <div style={{fontWeight:600,marginBottom:2}}>{a.nome}</div>
+                <div style={{fontSize:12,color:'var(--text3)'}}>
+                  <span style={{background:'var(--bg3)',padding:'2px 8px',borderRadius:4,border:'1px solid var(--border)'}}>⚡ {a.gatilho}</span>
+                  <span style={{marginLeft:12}}>· {a.emails} emails na sequência · {a.enviados} envios</span>
+                </div>
+              </div>
+              <div style={{display:'flex',alignItems:'center',gap:12}}>
+                <span className={`badge badge-${a.status==='ativo'?'green':'gray'}`}>{a.status}</span>
+                <div className={`switch ${a.status==='ativo'?'on':''}`} onClick={()=>toggle(a.id)}>
+                  <div className="switch-thumb"></div>
+                </div>
+                <button className="btn btn-ghost btn-sm"><Icon name="edit"/></button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="card mt-24" style={{background:'var(--purple-bg)',border:'1px solid rgba(167,139,250,0.2)'}}>
+        <div style={{display:'flex',gap:16,alignItems:'flex-start'}}>
+          <Icon name="lightning" size={24} style={{color:'var(--purple)',flexShrink:0,marginTop:2}}/>
+          <div>
+            <div style={{fontWeight:600,marginBottom:4}}>Tipos de gatilhos disponíveis</div>
+            <div style={{display:'flex',flexWrap:'wrap',gap:8,marginTop:8}}>
+              {['Novo cadastro','Email aberto','Link clicado','Data de aniversário','Sem atividade por X dias','Tag adicionada','Formulário preenchido','Compra realizada'].map(g=>(
+                <span key={g} style={{background:'rgba(167,139,250,0.15)',color:'var(--purple)',padding:'4px 10px',borderRadius:6,fontSize:12,border:'1px solid rgba(167,139,250,0.2)'}}>{g}</span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ──────────────────────────────────────────
+// SETTINGS PAGE
+// ──────────────────────────────────────────
+function Settings() {
+  const [smtp, setSmtp] = useState({ host:'smtp.gmail.com', port:'587', user:'meu@email.com', pass:'', tls:true });
+  const [api, setApi] = useState({ key:'mfk_sk_live_xxxxxxxxxxxxxxxx', webhookUrl:'https://meusite.com/webhook', webhookEvents:['email_aberto','clique'] });
+
+  return (
+    <div>
+      <div className="section-header"><div className="section-title">Configurações</div></div>
+      <div className="grid-2" style={{gridTemplateColumns:'1fr',gap:20}}>
+        <div className="card">
+          <div style={{fontWeight:600,marginBottom:16}}>Configuração SMTP</div>
+          <div className="grid-2">
+            <div className="form-group"><label className="form-label">Host SMTP</label><input className="form-input" value={smtp.host} onChange={e=>setSmtp(s=>({...s,host:e.target.value}))}/></div>
+            <div className="form-group"><label className="form-label">Porta</label><input className="form-input" value={smtp.port} onChange={e=>setSmtp(s=>({...s,port:e.target.value}))}/></div>
+          </div>
+          <div className="form-group"><label className="form-label">Usuário</label><input className="form-input" value={smtp.user} onChange={e=>setSmtp(s=>({...s,user:e.target.value}))}/></div>
+          <div className="form-group"><label className="form-label">Senha</label><input className="form-input" type="password" value={smtp.pass} onChange={e=>setSmtp(s=>({...s,pass:e.target.value}))} placeholder="••••••••"/></div>
+          <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:16}}>
+            <div className={`switch ${smtp.tls?'on':''}`} onClick={()=>setSmtp(s=>({...s,tls:!s.tls}))}><div className="switch-thumb"></div></div>
+            <span className="form-label" style={{margin:0}}>Habilitar TLS/SSL</span>
+          </div>
+          <button className="btn btn-primary" onClick={()=>toast('Configurações SMTP salvas!','success')}><Icon name="check"/>Salvar SMTP</button>
+          <button className="btn btn-ghost" style={{marginLeft:8}} onClick={()=>toast('Conexão SMTP testada com sucesso!','success')}>Testar conexão</button>
+        </div>
+
+        <div className="card">
+          <div style={{fontWeight:600,marginBottom:16}}>API & Webhooks</div>
+          <div className="form-group">
+            <label className="form-label">Chave de API</label>
+            <div style={{display:'flex',gap:8}}>
+              <input className="form-input font-mono" value={api.key} readOnly style={{flex:1,fontSize:12}}/>
+              <button className="btn btn-ghost btn-sm" onClick={()=>{ navigator.clipboard.writeText(api.key); toast('API key copiada!','success'); }}>Copiar</button>
+            </div>
+          </div>
+          <div className="form-group"><label className="form-label">URL do Webhook</label><input className="form-input" value={api.webhookUrl} onChange={e=>setApi(a=>({...a,webhookUrl:e.target.value}))}/></div>
+          <div className="form-group">
+            <label className="form-label">Eventos do webhook</label>
+            {['email_aberto','clique','resposta','descadastro','bounce'].map(ev=>(
+              <label key={ev} style={{display:'flex',alignItems:'center',gap:8,marginBottom:6,cursor:'pointer'}}>
+                <div className={`cb ${api.webhookEvents.includes(ev)?'checked':''}`} onClick={()=>setApi(a=>({...a,webhookEvents:a.webhookEvents.includes(ev)?a.webhookEvents.filter(e=>e!==ev):[...a.webhookEvents,ev]}))}>
+                  {api.webhookEvents.includes(ev)&&<Icon name="check" size={10} style={{color:'white'}}/>}
+                </div>
+                <span className="text-sm">{ev}</span>
+              </label>
+            ))}
+          </div>
+          <button className="btn btn-primary" onClick={()=>toast('Configurações de API salvas!','success')}><Icon name="check"/>Salvar API</button>
+        </div>
+
+        <div className="card">
+          <div style={{fontWeight:600,marginBottom:16}}>Proteção & Rate Limiting</div>
+          <div className="grid-2">
+            {[['Máx. emails/hora','1000'],['Delay entre envios (ms)','100'],['Máx. tentativas bounce','3'],['Tempo de timeout (s)','30']].map(([label,val])=>(
+              <div key={label} className="form-group"><label className="form-label">{label}</label><input className="form-input" defaultValue={val}/></div>
+            ))}
+          </div>
+          <button className="btn btn-primary" onClick={()=>toast('Limites salvos!','success')}><Icon name="check"/>Salvar configurações</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ──────────────────────────────────────────
+// APP ROOT
+// ──────────────────────────────────────────
+const PAGES = [
+  { id:'dashboard', label:'Dashboard', icon:'dashboard' },
+  { id:'contacts', label:'Contatos', icon:'contacts' },
+  { id:'campaigns', label:'Campanhas', icon:'campaigns' },
+  { id:'templates', label:'Templates', icon:'templates' },
+  { id:'reports', label:'Relatórios', icon:'reports' },
+  { id:'automations', label:'Automações', icon:'automations' },
+  { id:'settings', label:'Configurações', icon:'settings' },
+];
+
+const PAGE_TITLES = { dashboard:'Dashboard', contacts:'Contatos', campaigns:'Campanhas', templates:'Templates', reports:'Relatórios', automations:'Automações', settings:'Configurações' };
+const PAGE_SUBS = { dashboard:'Visão geral da sua plataforma de email marketing', contacts:'Gerencie sua base de contatos', campaigns:'Crie e gerencie campanhas', templates:'Modelos de email reutilizáveis', reports:'Métricas e análise de desempenho', automations:'Gatilhos automáticos', settings:'Configurações do sistema' };
+
+// CSS var hack for JS
+const var_r2 = 'var(--r2)';
+
+function App() {
+  const [page, setPage] = useState('dashboard');
+  const [contacts, setContacts] = useState(INITIAL_CONTACTS);
+  const [campaigns, setCampaigns] = useState(INITIAL_CAMPAIGNS);
+  const [templates, setTemplates] = useState(INITIAL_TEMPLATES);
+
+  return (
+    <div className="app">
+      {/* SIDEBAR */}
+      <div className="sidebar">
+        <div className="sidebar-logo">
+          <div className="logo-icon">
+            <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+          </div>
+          <div className="logo-text">Mail<span>Flow</span></div>
+        </div>
+
+        <div className="sidebar-section">
+          {PAGES.slice(0,6).map(p => (
+            <div key={p.id} className={`nav-item ${page===p.id?'active':''}`} onClick={()=>setPage(p.id)}>
+              <Icon name={p.icon} size={16}/>
+              {p.label}
+              {p.id==='campaigns' && campaigns.filter(c=>c.status==='ativa').length > 0 && (
+                <span className="nav-badge">{campaigns.filter(c=>c.status==='ativa').length}</span>
+              )}
+            </div>
+          ))}
+        </div>
+
+        <div className="sidebar-section" style={{marginTop:'auto'}}>
+          <div className="sidebar-label">Sistema</div>
+          <div className={`nav-item ${page==='settings'?'active':''}`} onClick={()=>setPage('settings')}>
+            <Icon name="settings" size={16}/>Configurações
+          </div>
+        </div>
+
+        <div className="sidebar-bottom">
+          <div className="user-row">
+            <div className="avatar">MF</div>
+            <div className="user-info">
+              <div className="user-name">Meu Negócio</div>
+              <div className="user-plan">Plano Pro · <span style={{color:'var(--green)'}}>Ativo</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* MAIN */}
+      <div className="main">
+        <div className="topbar">
+          <div style={{flex:1}}>
+            <div className="topbar-title">{PAGE_TITLES[page]}</div>
+            <div style={{fontSize:11,color:'var(--text3)'}}>{PAGE_SUBS[page]}</div>
+          </div>
+          <div style={{display:'flex',alignItems:'center',gap:10}}>
+            <div style={{display:'flex',alignItems:'center',gap:6,background:'var(--bg2)',border:'1px solid var(--border)',borderRadius:'var(--r)',padding:'5px 10px'}}>
+              <span className="pulse-dot" style={{width:5,height:5}}></span>
+              <span style={{fontSize:11,color:'var(--text3)'}}>Sistema operacional</span>
+            </div>
+            <div className="notif-btn" onClick={()=>toast('Nenhuma notificação nova','info')}>
+              <Icon name="bell" size={15}/>
+              <div className="notif-dot"></div>
+            </div>
+            <div className="avatar" style={{cursor:'pointer'}}>MF</div>
+          </div>
+        </div>
+
+        <div className="content">
+          {page==='dashboard' && <Dashboard campaigns={campaigns} contacts={contacts}/>}
+          {page==='contacts' && <Contacts contacts={contacts} setContacts={setContacts}/>}
+          {page==='campaigns' && <Campaigns campaigns={campaigns} setCampaigns={setCampaigns} templates={templates} contacts={contacts}/>}
+          {page==='templates' && <Templates templates={templates} setTemplates={setTemplates}/>}
+          {page==='reports' && <Reports campaigns={campaigns}/>}
+          {page==='automations' && <Automations/>}
+          {page==='settings' && <Settings/>}
+        </div>
+      </div>
+
+      <ToastContainer/>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
